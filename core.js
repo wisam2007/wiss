@@ -483,12 +483,7 @@
     const langDropdownContent = langDropdown ? langDropdown.querySelector('.dropdown-content') : null;
 
 
-    function applyTheme(themeChoice) {
-        let effectiveTheme = themeChoice;
-        if (themeChoice === 'auto') {
-            const hour = new Date().getHours();
-            effectiveTheme = (hour >= 6 && hour < 18) ? 'light' : 'dark';
-        }
+    function setThemeDOM(themeChoice, effectiveTheme) {
         if (effectiveTheme === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
         } else {
@@ -504,6 +499,76 @@
             });
         }
         safeSetItem('preferred_theme', themeChoice);
+    }
+
+    /* دائرة تنتشر من زر الثيم (للوضع الليلي) وتتقلص إليه (للوضع النهاري) */
+    function runThemeCircleTransition(applyFn, toDark) {
+        const root = document.documentElement;
+        const origin = themeDropdownBtn || celestialToggle;
+        const rect = origin.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top + rect.height / 2;
+        const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y)
+        );
+        const full = `circle(${endRadius}px at ${x}px ${y}px)`;
+        const none = `circle(0px at ${x}px ${y}px)`;
+        const keyframes = toDark ? [none, full] : [full, none];
+        const options = { duration: 750, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' };
+
+        if (document.startViewTransition) {
+            root.classList.add('theme-vt');
+            root.classList.toggle('theme-vt-reverse', !toDark);
+            const transition = document.startViewTransition(applyFn);
+            transition.ready.then(() => {
+                root.animate(
+                    { clipPath: keyframes },
+                    { ...options, pseudoElement: toDark ? '::view-transition-new(root)' : '::view-transition-old(root)' }
+                );
+            }).catch(() => {});
+            transition.finished.finally(() => {
+                root.classList.remove('theme-vt', 'theme-vt-reverse');
+            });
+            return;
+        }
+
+        /* بديل للمتصفحات التي لا تدعم View Transitions */
+        const currentBg = getComputedStyle(root).getPropertyValue('--bg-color').trim() || '#fff';
+        let targetBg = currentBg;
+        if (toDark) {
+            root.setAttribute('data-theme', 'dark');
+            targetBg = getComputedStyle(root).getPropertyValue('--bg-color').trim() || '#0f172a';
+            root.removeAttribute('data-theme');
+        }
+        const overlay = document.createElement('div');
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;pointer-events:none;background:' +
+            (toDark ? targetBg : currentBg) + ';clip-path:' + keyframes[0];
+        document.body.appendChild(overlay);
+        if (!toDark) applyFn();
+        const anim = overlay.animate({ clipPath: keyframes }, options);
+        anim.onfinish = () => {
+            if (toDark) applyFn();
+            overlay.remove();
+        };
+    }
+
+    function applyTheme(themeChoice, animate) {
+        let effectiveTheme = themeChoice;
+        if (themeChoice === 'auto') {
+            const hour = new Date().getHours();
+            effectiveTheme = (hour >= 6 && hour < 18) ? 'light' : 'dark';
+        }
+        const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const apply = () => setThemeDOM(themeChoice, effectiveTheme);
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const origin = themeDropdownBtn || celestialToggle;
+
+        if (!animate || !origin || reduceMotion || effectiveTheme === currentTheme) {
+            apply();
+            return;
+        }
+        runThemeCircleTransition(apply, effectiveTheme === 'dark');
     }
     window.applyTheme = applyTheme;
 
@@ -577,7 +642,7 @@
             if (themeDropdown) {
                 themeDropdown.querySelectorAll('.dropdown-item').forEach(item => {
                     item.addEventListener('click', () => {
-                        applyTheme(item.getAttribute('data-theme-val'));
+                        applyTheme(item.getAttribute('data-theme-val'), true);
                         themeDropdownContent.classList.remove('show');
                     });
                 });
@@ -1473,5 +1538,3 @@
         if (document.getElementById('globe-container'))  initGlobalMap();
     });
 })();
-
-
