@@ -1127,13 +1127,18 @@
         async function uploadFileToStorage(file, bucket) {
             if (!file) return null;
             const supabase = getSupabase();
+            if (window.compressImageToWebP) {
+                file = await window.compressImageToWebP(file, bucket === 'avatars'
+                    ? { maxSize: 512, quality: 0.85 }
+                    : { maxSize: 1600, quality: 0.82 });
+            }
             const fileExt = file.name.split('.').pop();
             const { data: { user: uploadUser } } = await supabase.auth.getUser();
             if (!uploadUser) { console.error('Not signed in'); return null; }
             const fileName = `${uploadUser.id}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
 
 
-            const { data, error } = await supabase.storage.from(bucket).upload(fileName, file);
+            const { data, error } = await supabase.storage.from(bucket).upload(fileName, file, { cacheControl: '31536000' });
             if (error) {
                 console.error(`خطأ أثناء رفع الملف إلى ${bucket}:`, error.message);
                 return null;

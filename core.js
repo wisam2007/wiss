@@ -84,6 +84,35 @@
     const FALLBACK_IMAGE = 'https://placehold.co/300x300/e2e8f0/1e293b?text=No+Image';
 
 
+    /* ضغط الصور قبل الرفع: تصغير + تحويل إلى WebP (أو JPEG إن لم يدعم المتصفح WebP) */
+    window.compressImageToWebP = async function (file, opts) {
+        const { maxSize = 1600, quality = 0.82 } = opts || {};
+        if (!file || !/^image\/(jpe?g|png|webp)$/i.test(file.type)) return file;
+        try {
+            const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+            const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+            const w = Math.max(1, Math.round(bitmap.width * scale));
+            const h = Math.max(1, Math.round(bitmap.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+            if (bitmap.close) bitmap.close();
+
+            const toBlob = (type) => new Promise(res => canvas.toBlob(res, type, quality));
+            let blob = await toBlob('image/webp');
+            if (!blob || blob.type !== 'image/webp') blob = await toBlob('image/jpeg');
+            if (!blob || blob.size >= file.size) return file; // لا نستبدل الأصل إن لم يصغر
+
+            const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+            const baseName = (file.name || 'image').replace(/\.[^.]+$/, '');
+            return new File([blob], `${baseName}.${ext}`, { type: blob.type, lastModified: Date.now() });
+        } catch (e) {
+            return file;
+        }
+    };
+
+
     function getPublicStorageUrl(path, bucketName = 'avatars') {
         if (!path || String(path).trim() === '' || path === 'null') return FALLBACK_IMAGE;
         if (/^https?:\/\//i.test(path) || String(path).startsWith('data:')) return path;
@@ -146,6 +175,7 @@
             no_results: 'No matching profiles found.',
 
 
+            hero_project: 'Wall of Memories',
             hero_title: 'Cohort 8 — Grade 2: The Learning Journey',
             hero_desc: 'A documentation platform dedicated to showcasing the experiences of Cohort 8, Grade 2 students in the Amala educational program. Here we gather the leading hands-on initiatives, field photos, and inspiring moments that shaped our learning path and strengthened our community impact.',
             hero_cta: 'Browse the gallery and write your message',
@@ -187,7 +217,7 @@
             who_desc: 'Amala GSD is a community education program launched in 2024 to support young people in Jordan through an intensive 8-month learning track focused on practical skills, leadership, and design thinking, connecting learners to a vibrant professional community.',
             stat_students_t: '120+ students',
             stat_students_d: 'Graduated from previous cohorts across multiple tracks.',
-            stat_cohorts_t: '8 cohorts',
+            stat_cohorts_t: '10 cohorts',
             stat_cohorts_d: 'A new cohort every 6 months, with a curriculum that evolves each generation.',
             stat_mentors_t: '30+ mentors',
             stat_mentors_d: 'From professionals and academics in the Jordanian and Arab market.',
@@ -321,6 +351,7 @@
             no_results: 'لم يتم العثور على أي بروفايلات مطابقة.',
 
 
+            hero_project: 'جدار الذكريات',
             hero_title: 'كوهورت 8 — الصف الثاني: رحلة التعلم',
             hero_desc: 'منصة توثيقية ورقمية مخصصة لاستعراض تجارب طلاب الفوج الثامن الصف الثاني في برنامج أمالا التعليمي. نجمع هنا أبرز المبادرات التطبيقية، الصور الميدانية، واللحظات الملهمة التي شكلت مسيرتنا التعليمية ووطدت أثرنا المجتمعي.',
             hero_cta: 'تصفح المعرض واكتب رسالتك',
@@ -362,7 +393,7 @@
             who_desc: 'Amala GSD برنامج تعليمي مجتمعي أُطلق عام 2024 لدعم الشباب في الأردن عبر مسار تعليمي مكثّف يمتد 8 أشهر، يركّز على المهارات العملية، القيادة، والتفكير التصميمي، ويربط المتعلمين بمجتمع مهني فعّال.',
             stat_students_t: '+120 طالب وطالبة',
             stat_students_d: 'تخرّجوا من الدفعات السابقة ضمن مسارات متعددة.',
-            stat_cohorts_t: '8 دفعات',
+            stat_cohorts_t: '10 دفعات',
             stat_cohorts_d: 'دفعة كل 6 أشهر، بمنهجية تتطور مع كل جيل.',
             stat_mentors_t: '+30 مرشد',
             stat_mentors_d: 'من مهنيين وأكاديميين في السوق الأردني والعربي.',
@@ -847,6 +878,36 @@
         let _page = 0, _loading = false, _hasMore = true;
 
 
+        const PROFILE_COLUMNS = 'id, full_name, role, bio, city, lat, lng, social_links, avatar_url, banner, song_url, gallery, created_at, instagram, linkedin, banner_style, video_links';
+        const PROFILES_CACHE_KEY = 'amala_profiles_first_page';
+        const PROFILES_CACHE_TTL = 5 * 60 * 1000;
+
+        function readProfilesCache() {
+            try {
+                const raw = sessionStorage.getItem(PROFILES_CACHE_KEY);
+                if (!raw) return null;
+                const obj = JSON.parse(raw);
+                if (!obj || Date.now() - obj.t > PROFILES_CACHE_TTL || !Array.isArray(obj.data)) return null;
+                return obj.data;
+            } catch (e) { return null; }
+        }
+        function writeProfilesCache(data) {
+            try { sessionStorage.setItem(PROFILES_CACHE_KEY, JSON.stringify({ t: Date.now(), data })); } catch (e) {}
+        }
+
+        function renderSkeletons(grid, count) {
+            const card = `
+                <div class="skeleton-card" aria-hidden="true">
+                    <div class="skeleton-media"></div>
+                    <div class="skeleton-content">
+                        <div class="skeleton-line long"></div>
+                        <div class="skeleton-line short"></div>
+                        <div class="skeleton-line"></div>
+                    </div>
+                </div>`;
+            grid.innerHTML = card.repeat(count || 6);
+        }
+
         async function fetchProfiles(reset) {
             const grid = document.getElementById('galleryGrid');
             if (!grid || _loading) return;
@@ -854,7 +915,21 @@
             if (!client) { grid.innerHTML = `<div class="error-status"><p>${window.t('err_save_failed')}</p></div>`; return; }
 
 
-            if (reset) { _page = 0; _hasMore = true; allProfiles = []; grid.innerHTML = ''; }
+            let cachedData = null;
+            if (reset) {
+                _page = 0; _hasMore = true; allProfiles = [];
+                cachedData = readProfilesCache();
+                if (cachedData) {
+                    /* عرض فوري من الكاش ثم تحديث صامت من الشبكة */
+                    grid.innerHTML = '';
+                    allProfiles = cachedData.slice();
+                    const cachedFrag = document.createDocumentFragment();
+                    cachedData.forEach(p => cachedFrag.appendChild(buildGalleryCard(p)));
+                    grid.appendChild(cachedFrag);
+                } else {
+                    renderSkeletons(grid, 6);
+                }
+            }
 
 
             _loading = true;
@@ -869,20 +944,25 @@
 
 
             try {
-                const { data, error } = await client.from('profiles').select('*')
+                const { data, error } = await client.from('profiles').select(PROFILE_COLUMNS)
                     .order('created_at', { ascending: false }).range(from, to);
                 if (error) throw error;
+                const rows = data || [];
 
 
-                if (reset) grid.innerHTML = '';
-                allProfiles = allProfiles.concat(data || []);
-                const fragment = document.createDocumentFragment();
-                (data || []).forEach(p => fragment.appendChild(buildGalleryCard(p)));
-                grid.appendChild(fragment);
+                const sameAsCache = !!cachedData && JSON.stringify(cachedData) === JSON.stringify(rows);
+                if (!sameAsCache) {
+                    if (reset) { grid.innerHTML = ''; allProfiles = []; }
+                    allProfiles = allProfiles.concat(rows);
+                    const fragment = document.createDocumentFragment();
+                    rows.forEach(p => fragment.appendChild(buildGalleryCard(p)));
+                    grid.appendChild(fragment);
+                }
+                if (reset) writeProfilesCache(rows);
 
 
                 _page++;
-                _hasMore = (data || []).length === PAGE_SIZE;
+                _hasMore = rows.length === PAGE_SIZE;
 
 
                 oldBtn?.remove();
@@ -898,7 +978,8 @@
                 }
             } catch (err) {
                 console.error(err);
-                if (reset) grid.innerHTML = `<p class="loading-status" style="color:#ef4444;">${window.t('err_save_failed')}</p>`;
+                if (reset && !cachedData) grid.innerHTML = `<p class="loading-status" style="color:#ef4444;">${window.t('err_save_failed')}</p>`;
+                if (oldBtn) { oldBtn.disabled = false; oldBtn.textContent = window.CURRENT_LANG === 'en' ? 'Load more' : 'تحميل المزيد'; }
             } finally {
                 _loading = false;
             }
@@ -987,6 +1068,7 @@
             coverImg.src = coverImage;
             coverImg.alt = safeName;
             coverImg.loading = 'lazy';
+            coverImg.decoding = 'async';
             coverImg.onerror = function () { this.src = FALLBACK_IMAGE; };
             card.querySelector('.card-media').prepend(coverImg);
 
@@ -994,6 +1076,8 @@
             const avatarImg = document.createElement('img');
             avatarImg.src = avatarUrl;
             avatarImg.className = 'user-avatar-mini';
+            avatarImg.loading = 'lazy';
+            avatarImg.decoding = 'async';
             avatarImg.alt = safeName;
             avatarImg.onerror = function () { this.src = FALLBACK_IMAGE; };
             card.querySelector('.card-user-header').prepend(avatarImg);
@@ -1199,6 +1283,8 @@
                 galleryImages.forEach((imgUrl, index) => {
                     const img = document.createElement('img');
                     img.src = imgUrl;
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
                     img.alt = profile.full_name || '';
                     img.onerror = function () { this.src = FALLBACK_IMAGE; };
                     img.addEventListener('click', () => openLightbox(galleryImages, index));
@@ -1536,5 +1622,16 @@
 
         if (document.getElementById('galleryGrid'))      initGallery();
         if (document.getElementById('globe-container'))  initGlobalMap();
+
+        /* إخفاء هيكل التحميل بعد جاهزية الصفحة */
+        requestAnimationFrame(function () {
+            document.documentElement.classList.add('app-ready');
+            setTimeout(function () {
+                var sk = document.getElementById('pageSkeleton');
+                if (sk) sk.remove();
+            }, 600);
+        });
     });
 })();
+
+
