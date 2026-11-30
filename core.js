@@ -147,7 +147,6 @@
         en: {
             nav_main: 'Main', nav_global_map: 'Global Map', nav_sitemap: 'Site Map',
             nav_gallery: 'Gallery', nav_about: 'About Us',
-            beta_badge: 'Beta',
             auth_signin: 'Sign in',
             auth_edit: 'Edit my profile',
             auth_signout: 'Sign out',
@@ -176,13 +175,9 @@
 
 
             hero_project: 'Wall of Memories',
-            hero_title: 'Cohort 8 — Grade 2: The Learning Journey',
-            hero_desc: 'A documentation platform dedicated to showcasing the experiences of Cohort 8, Grade 2 students in the Amala educational program. Here we gather the leading hands-on initiatives, field photos, and inspiring moments that shaped our learning path and strengthened our community impact.',
+            hero_title: 'Cohort 8 — Class 2: The Learning Journey',
+            hero_desc: 'A documentation platform dedicated to showcasing the experiences of Cohort 8, Class 2 students in the Amala educational program in Jordan. Here we gather the leading hands-on initiatives, field photos, and inspiring moments that shaped our learning path and strengthened our community impact.',
             hero_cta: 'Browse the gallery and write your message',
-            detail_1: 'Cohort &amp; Grade: Cohort 8 | Grade 2',
-            detail_2: 'Platform: An interactive digital documentation gallery',
-            detail_3: 'Program: Amala Educational Program (Amala GSD)',
-            detail_4: 'Highlights: Graduation projects, cohort photos &amp; memories',
             location_title: 'Where do we learn?',
             location_desc: 'A map showing the center and the rooms where we held cohort sessions and hands-on workshops.',
             location_label_1: 'Location',
@@ -195,7 +190,7 @@
             memory_2_title: 'Farewell to our facilitators',
             memory_2_desc: 'A farewell party honoring our facilitators Abdel-Hamid and Waqar.',
             memory_3_title: 'Last session together',
-            memory_3_desc: 'A group photo to remember our last class together - coming soon!',
+            memory_3_desc: 'A group photo to remember our last class together.',
             memory_4_title: 'Graduation',
             memory_4_desc: 'Our graduation photo — coming soon, once we cross the finish line.',
             teachers_title: 'Our teachers',
@@ -205,9 +200,8 @@
             scroll_cue: 'Keep scrolling',
             footer_link_1: "Amala's Official Page",
             footer_link_2: 'Portfolio Gallery',
-            footer_link_3: 'Terms &amp; Privacy',
             footer_link_4: 'Social Media',
-            footer_text: '© 2026 All rights reserved for Amala Educational Program - this page was coded by <b>Wisam Appsas</b>',
+            footer_text: '© 2026 All rights reserved for Amala Educational Program - this page was coded by <b>Wisam Appasa</b>',
 
 
             about_eyebrow: 'Cohort 8th',
@@ -323,7 +317,6 @@
         ar: {
             nav_main: 'الرئيسية', nav_global_map: 'الخريطة العالمية', nav_sitemap: 'خريطة الموقع',
             nav_gallery: 'معرض الذكريات', nav_about: 'عن امالا',
-            beta_badge: 'نسخة تجريبية',
             auth_signin: 'تسجيل الدخول',
             auth_edit: 'تعديل بياناتي',
             auth_signout: 'تسجيل خروج',
@@ -352,13 +345,9 @@
 
 
             hero_project: 'جدار الذكريات',
-            hero_title: 'كوهورت 8 — الصف الثاني: رحلة التعلم',
-            hero_desc: 'منصة توثيقية ورقمية مخصصة لاستعراض تجارب طلاب الفوج الثامن الصف الثاني في برنامج أمالا التعليمي. نجمع هنا أبرز المبادرات التطبيقية، الصور الميدانية، واللحظات الملهمة التي شكلت مسيرتنا التعليمية ووطدت أثرنا المجتمعي.',
+            hero_title: 'كوهورت 8 — كلاس 2: رحلة التعلم',
+            hero_desc: 'منصة توثيقية ورقمية مخصصة لاستعراض تجارب طلاب الفوج الثامن كلاس 2 في برنامج أمالا التعليمي في الأردن. نجمع هنا أبرز المبادرات التطبيقية، الصور الميدانية، واللحظات الملهمة التي شكلت مسيرتنا التعليمية ووطدت أثرنا المجتمعي.',
             hero_cta: 'تصفح المعرض واكتب رسالتك',
-            detail_1: 'الدفعة والصف: كوهورت 8 | الصف 2',
-            detail_2: 'طبيعة المنصة: معرض رقمي تفاعلي وتوثيقي',
-            detail_3: 'البرنامج التابع: برنامج امالا التعليمي (Amala GSD)',
-            detail_4: 'أبرز المحتويات: مشاريع تخرج، صور وذكريات الكوهورت',
             location_title: 'أين نتعلم؟',
             location_desc: 'خريطة توضح المركز والقاعات التي اخذنا فيها جلسات الكوهورت والورش العمليّة.',
             location_label_1: 'الموقع',
@@ -381,7 +370,6 @@
             scroll_cue: 'استمر بالتمرير',
             footer_link_1: 'الصفحة الرسمية لأمالا',
             footer_link_2: 'معرض الأعمال',
-            footer_link_3: 'الشروط والخصوصية',
             footer_link_4: 'وسائل التواصل الاجتماعي',
             footer_text: '© 2026 جميع الحقوق محفوظة لبرنامج أمل التعليمي - تم برمجة هذه الصفحة بواسطة <b>وسام عباصا</b>',
 
