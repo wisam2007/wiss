@@ -623,6 +623,31 @@
     window.applyLanguage = applyLanguage;
 
 
+    /* Animated language switch: fade + slight slide out, swap text and direction while hidden, then fade + slide back in */
+    function switchLanguageAnimated(lang) {
+        const root = document.documentElement;
+        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce || lang === root.getAttribute('lang') || root.classList.contains('lang-busy')) {
+            applyLanguage(lang);
+            return;
+        }
+        const dir = lang === 'ar' ? 1 : -1;
+        root.style.setProperty('--lang-shift', (14 * dir) + 'px');
+        root.classList.add('lang-busy', 'lang-anim', 'lang-out');
+        setTimeout(() => {
+            applyLanguage(lang);
+            root.classList.remove('lang-out');
+            root.classList.add('lang-pre');
+            void root.offsetWidth;
+            requestAnimationFrame(() => {
+                root.classList.remove('lang-pre');
+                setTimeout(() => root.classList.remove('lang-busy', 'lang-anim'), 280);
+            });
+        }, 200);
+    }
+    window.switchLanguageAnimated = switchLanguageAnimated;
+
+
     window.t = function (key, params) {
         const lang = window.CURRENT_LANG || 'ar';
         let str = (translations[lang] && translations[lang][key]) || key;
@@ -660,7 +685,7 @@
             if (langDropdown) {
                 langDropdown.querySelectorAll('.dropdown-item').forEach(item => {
                     item.addEventListener('click', () => {
-                        applyLanguage(item.getAttribute('data-lang-val'));
+                        switchLanguageAnimated(item.getAttribute('data-lang-val'));
                         langDropdownContent.classList.remove('show');
                     });
                 });
