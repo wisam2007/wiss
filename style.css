@@ -2847,3 +2847,27 @@ body:has(#globe-container) {
 .gate-msg.error { color: #dc2626; }
 .gate-msg.success { color: #16a34a; }
 #switchProfileLink { display: block; margin-top: 6px; }
+
+
+/* ===== Animated language switch (fade + slide, direction aware) ===== */
+@media (prefers-reduced-motion: no-preference) {
+    html.lang-busy { overflow-x: hidden; }
+
+    html.lang-anim body > :not(header):not(.sky-layer):not(.dot-field):not(.page-skeleton):not(script):not(style),
+    html.lang-anim header nav {
+        transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    html.lang-out body > :not(header):not(.sky-layer):not(.dot-field):not(.page-skeleton):not(script):not(style),
+    html.lang-out header nav {
+        opacity: 0;
+        transform: translateX(calc(var(--lang-shift, 14px) * -1));
+    }
+
+    html.lang-pre body > :not(header):not(.sky-layer):not(.dot-field):not(.page-skeleton):not(script):not(style),
+    html.lang-pre header nav {
+        opacity: 0;
+        transform: translateX(var(--lang-shift, 14px));
+        transition: none !important;
+    }
+}
