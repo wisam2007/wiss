@@ -458,21 +458,6 @@ header {
 [data-theme="dark"] .logo-dark  { display: block; }
 
 
-.beta-badge {
-    display: inline-block;
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    color: #ffffff;
-    background: linear-gradient(45deg, var(--primary-color), #a855f7);
-    padding: 3px 10px;
-    border-radius: 20px;
-    margin-inline-start: 4px;
-    white-space: nowrap;
-}
-
-
 nav { display: flex; gap: 25px; }
 nav a {
     position: relative;
@@ -1947,7 +1932,6 @@ body:has(#globe-container) {
 
 
     .header-actions { gap: 6px; }
-    .beta-badge { display: none; }
     .logo img { height: 40px; }
     .header-actions > .custom-dropdown#themeDropdown
     .header-actions > .custom-dropdown#langDropdown { display: none; }
@@ -2789,7 +2773,6 @@ body:has(#globe-container) {
 @media (max-width: 768px) {
     .hero h1 { font-size: 2.2rem; }
     .hero p { font-size: 1rem; }
-    .beta-badge { font-size: 0.6rem; padding: 2px 8px; }
     .location-content { grid-template-columns: 1fr; }
     .sky-body { --sky-size: 120px; top: 5%; }
     #status { font-size: 0.8rem; padding: 6px 12px; }
