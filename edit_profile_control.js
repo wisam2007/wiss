@@ -116,19 +116,21 @@
 
 
     function validateImageFile(file) {
-        const allowed = (window.CONFIG_APP?.ALLOWED_IMAGE_TYPES) || ['image/jpeg', 'image/png', 'image/webp'];
-        if (!allowed.includes(file.type)) return { valid: false, message: `${file.name} — ${file.type}` };
-        const maxMb = Math.max(window.CONFIG_APP?.MAX_IMAGE_MB || 5, 15); // الحد للملف الأصلي قبل الضغط
-        if (file.size > maxMb * 1024 * 1024) return { valid: false, message: `${file.name} > ${maxMb}MB` };
+        // أي صورة تُقبل (JPG, PNG, WebP, HEIC, GIF, BMP, AVIF...) وبدون حد للحجم: تُضغط قبل الرفع
+        const isImage = (file.type && file.type.startsWith('image/')) ||
+            /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i.test(file.name || '');
+        if (!isImage) return { valid: false, message: `${file.name} — ${file.type || 'unknown'}` };
         return { valid: true };
     }
 
 
     async function uploadFile(file, bucket) {
+        // كل الصور (الصورة الشخصية، البنر، المعرض) تُضغط إلى 720 بكسل كحد أقصى
         if (window.compressImageToWebP) {
-            file = await window.compressImageToWebP(file, bucket === 'avatars'
-                ? { maxSize: 512, quality: 0.85 }
-                : { maxSize: 1600, quality: 0.82 });
+            file = await window.compressImageToWebP(file, {
+                maxSize: window.CONFIG_APP?.IMAGE_MAX_DIMENSION || 720,
+                quality: window.CONFIG_APP?.IMAGE_QUALITY || 0.85
+            });
         }
         const ext = file.name.split('.').pop().toLowerCase();
         const path = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}.${ext}`;
