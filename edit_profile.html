@@ -281,9 +281,9 @@
                                     <span data-i18n="change_photo">تغيير الصورة</span>
                                 </div>
                             </label>
-                            <input type="file" id="editAvatarFile" accept="image/jpeg,image/png,image/webp" hidden>
+                            <input type="file" id="editAvatarFile" accept="image/*" hidden>
                         </div>
-                        <p class="field-hint" style="text-align:center" data-i18n="hint_avatar">JPG / PNG / WebP — حد أقصى 5MB</p>
+                        <p class="field-hint" style="text-align:center" data-i18n="hint_avatar">أي صورة بأي حجم — تُضغط تلقائياً إلى 720 بكسل</p>
                         <div class="edit-section-actions">
                             <button class="btn btn-submit" data-save="avatar" data-i18n="save_changes">حفظ التعديلات</button>
                         </div>
@@ -330,7 +330,7 @@
                             </div>
                         </div>
                         <div id="bannerImageControls" style="display:none;">
-                            <input type="file" id="bannerImgInput" accept="image/jpeg,image/png,image/webp">
+                            <input type="file" id="bannerImgInput" accept="image/*">
                         </div>
                         <div class="edit-section-actions">
                             <button class="btn btn-submit" data-save="banner" data-i18n="save_changes">حفظ التعديلات</button>
@@ -396,7 +396,7 @@
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></svg>
                             <span data-i18n="add_new_images">إضافة صور جديدة</span>
                         </label>
-                        <input type="file" id="editGalleryFiles" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                        <input type="file" id="editGalleryFiles" accept="image/*" multiple hidden>
                         <p class="field-hint" data-i18n="hint_gallery">يمكنك اختيار عدة صور دفعة واحدة. الحد الأقصى 15 صورة إجمالاً.</p>
                         <div class="edit-section-actions">
                             <button class="btn btn-submit" data-save="gallery" data-i18n="save_changes">حفظ التعديلات</button>
